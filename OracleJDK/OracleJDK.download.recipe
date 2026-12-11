@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the current Oracle JDK (Apple silicon) for the configured major version. Oracle serves this without a licence click-through under the NFTC. Note the Jamf App Catalog lists Oracle VirtualBox but NOT Oracle JDK, and community recipes named *JDK* build OpenJDK or SapMachine, which are different products.</string>
+	<string>Downloads the current Oracle JDK (Apple silicon) for the configured major version. Oracle serves this without a licence click-through under the NFTC. Oracle keeps only the current release under /java/&lt;major&gt;/latest/ and moves superseded majors to /archive/, so JDK_MAJOR must name the current release or the download 404s - 17, 21 and 24 are all gone from /latest/ as of December 2026. Note the Jamf App Catalog lists Oracle VirtualBox but NOT Oracle JDK, and community recipes named *JDK* build OpenJDK or SapMachine, which are different products.</string>
 	<key>Identifier</key>
 	<string>com.github.Woodmember-Autopkg-Recipes.download.OracleJDK</string>
 	<key>Input</key>
@@ -11,7 +11,7 @@
 		<key>NAME</key>
 		<string>OracleJDK</string>
 		<key>JDK_MAJOR</key>
-		<string>21</string>
+		<string>25</string>
 	</dict>
 	<key>MinimumVersion</key>
 	<string>2.3</string>

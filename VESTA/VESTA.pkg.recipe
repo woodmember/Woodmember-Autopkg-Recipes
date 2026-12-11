@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>Description</key>
-    <string>Downloads the latest VESTA DMG and creates a deployment package. VESTA.app lives inside a VESTA subdirectory on the DMG volume: /Volumes/VESTA/VESTA/VESTA.app. Copier auto-mounts the DMG and descends into the subdirectory using the path %pathname%/VESTA/VESTA.app. The Apple Developer ID signature (Koichi Momma, Y66LM3WNCW) is verified against the copied app before packaging. %version% is read from CFBundleVersion in VESTA.app Info.plist.</string>
+    <string>Downloads the latest VESTA DMG and creates a deployment package. VESTA.app lives inside a VESTA subdirectory on the DMG volume: /Volumes/VESTA/VESTA/VESTA.app. Copier auto-mounts the DMG and descends into the subdirectory using the path %pathname%/VESTA/VESTA.app. The Apple Developer ID signature (Koichi Momma, Y66LM3WNCW) is verified against the copied app before packaging. %version% is inherited from the parent download recipe, which scrapes the real build number from the vendor page. Reading CFBundleVersion here instead would yield a flat "3.0" for every testing-channel build.</string>
     <key>Identifier</key>
     <string>com.github.Woodmember-Autopkg-Recipes.pkg.VESTA</string>
     <key>Input</key>
@@ -42,20 +42,6 @@
                 <string>%RECIPE_CACHE_DIR%/%NAME%/Applications/VESTA.app</string>
                 <key>overwrite</key>
                 <true/>
-            </dict>
-        </dict>
-        <dict>
-            <key>Processor</key>
-            <string>PlistReader</string>
-            <key>Arguments</key>
-            <dict>
-                <key>info_path</key>
-                <string>%RECIPE_CACHE_DIR%/%NAME%/Applications/VESTA.app/Contents/Info.plist</string>
-                <key>plist_keys</key>
-                <dict>
-                    <key>CFBundleVersion</key>
-                    <string>version</string>
-                </dict>
             </dict>
         </dict>
         <dict>

@@ -25,6 +25,15 @@
 				<key>curl_opts</key>
 				<array>
 					<string>--location</string>
+					<string>--retry</string>
+					<string>5</string>
+					<string>--retry-delay</string>
+					<string>5</string>
+					<string>--retry-all-errors</string>
+					<string>--speed-limit</string>
+					<string>2048</string>
+					<string>--speed-time</string>
+					<string>60</string>
 				</array>
 			</dict>
 			<key>Processor</key>

@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>Description</key>
-    <string>Downloads the latest development version of VESTA (Visualisation for Electronic and STructural Analysis) DMG from jp-minerals.org. VESTA is free for academic and non-commercial use. The DMG structure is: /Volumes/VESTA/VESTA/VESTA.app — the app is inside a VESTA subdirectory on the volume, not at the root. Verifies the Apple Developer ID signature on VESTA.app before proceeding.</string>
+    <string>Downloads the latest development (testing-channel) VESTA (Visualisation for Electronic and STructural Analysis) DMG from jp-minerals.org. The testing DMG lives at a fixed, unversioned URL, and the app's CFBundleShortVersionString is absent while CFBundleVersion reads a flat "3.0" for every build - useless for patch management, since the package name would never change and AutoPkg would skip rebuilds. %version% is therefore scraped from the download page, which annotates the macOS testing link with its real build number (e.g. "ver. 3.90.9a"). VESTA is free for academic and non-commercial use. The DMG structure is: /Volumes/VESTA/VESTA/VESTA.app — the app is inside a VESTA subdirectory on the volume, not at the root. Verifies the Apple Developer ID signature on VESTA.app before proceeding.</string>
     <key>Identifier</key>
     <string>com.github.Woodmember-Autopkg-Recipes.download.VESTA</string>
     <key>Input</key>
@@ -12,6 +12,8 @@
         <string>VESTA</string>
         <key>DOWNLOAD_URL</key>
         <string>https://jp-minerals.org/vesta/archives/testing/VESTA.dmg</string>
+        <key>DOWNLOAD_PAGE_URL</key>
+        <string>https://jp-minerals.org/vesta/en/download.html</string>
     </dict>
     <key>MinimumVersion</key>
     <string>2.3</string>
@@ -23,9 +25,61 @@
             <key>Arguments</key>
             <dict>
                 <key>url</key>
+                <string>%DOWNLOAD_PAGE_URL%</string>
+                <key>filename</key>
+                <string>vesta-index.html</string>
+                <key>curl_opts</key>
+                <array>
+                    <string>--location</string>
+                    <string>--retry</string>
+                    <string>5</string>
+                    <string>--retry-delay</string>
+                    <string>5</string>
+                    <string>--retry-all-errors</string>
+                    <string>--speed-limit</string>
+                    <string>2048</string>
+                    <string>--speed-time</string>
+                    <string>60</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>Comment</key>
+            <string>Anchored on the macOS testing link specifically: the same page carries Windows and Linux testing builds whose version can differ from the macOS one. [^(]* spans the anchor text without needing escaped angle brackets in the pattern.</string>
+            <key>Processor</key>
+            <string>URLTextSearcher</string>
+            <key>Arguments</key>
+            <dict>
+                <key>url</key>
+                <string>file://%pathname%</string>
+                <key>re_pattern</key>
+                <string>archives/testing/VESTA\.dmg"[^(]*\(ver\. ([0-9][0-9A-Za-z.]*)</string>
+                <key>result_output_var_name</key>
+                <string>version</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>Processor</key>
+            <string>URLDownloader</string>
+            <key>Arguments</key>
+            <dict>
+                <key>url</key>
                 <string>%DOWNLOAD_URL%</string>
                 <key>filename</key>
-                <string>%NAME%.dmg</string>
+                <string>%NAME%-%version%.dmg</string>
+                <key>curl_opts</key>
+                <array>
+                    <string>--location</string>
+                    <string>--retry</string>
+                    <string>5</string>
+                    <string>--retry-delay</string>
+                    <string>5</string>
+                    <string>--retry-all-errors</string>
+                    <string>--speed-limit</string>
+                    <string>2048</string>
+                    <string>--speed-time</string>
+                    <string>60</string>
+                </array>
             </dict>
         </dict>
         <dict>
