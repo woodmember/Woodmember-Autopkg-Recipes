@@ -18,6 +18,8 @@
     <key>Process</key>
     <array>
         <dict>
+            <key>Comment</key>
+            <string>The listing names builds ij154-style, with no dot and no dotted version anywhere on the page, so the digits are captured as two groups and recomposed below: ij154 is ImageJ 1.54, not 154. Reading the version from the app bundle is not an option - this build's CFBundleShortVersionString still says 1.53, as the vendor does not bump it. The leading [\s\S]* is greedy so the LAST matching entry wins; the listing sorts ascending, so that is the newest build. A plain first match would pin the recipe to the oldest arm/java21 build once a successor appears.</string>
             <key>Processor</key>
             <string>URLTextSearcher</string>
             <key>Arguments</key>
@@ -25,7 +27,37 @@
                 <key>url</key>
                 <string>%DOWNLOAD_BASE%</string>
                 <key>re_pattern</key>
-                <string>href="(ij(?P&lt;version&gt;[0-9]+)-osx-arm-java21\.zip)"</string>
+                <string>[\s\S]*href="(ij(?P&lt;ij_major&gt;[0-9])(?P&lt;ij_minor&gt;[0-9]+)-osx-arm-java21\.zip)"</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>Comment</key>
+            <string>No core processor joins variables, so the dotted version is composed into a scratch plist and read back out as %version%.</string>
+            <key>Processor</key>
+            <string>PlistEditor</string>
+            <key>Arguments</key>
+            <dict>
+                <key>output_plist_path</key>
+                <string>%RECIPE_CACHE_DIR%/version-compose.plist</string>
+                <key>plist_data</key>
+                <dict>
+                    <key>version</key>
+                    <string>%ij_major%.%ij_minor%</string>
+                </dict>
+            </dict>
+        </dict>
+        <dict>
+            <key>Processor</key>
+            <string>PlistReader</string>
+            <key>Arguments</key>
+            <dict>
+                <key>info_path</key>
+                <string>%RECIPE_CACHE_DIR%/version-compose.plist</string>
+                <key>plist_keys</key>
+                <dict>
+                    <key>version</key>
+                    <string>version</string>
+                </dict>
             </dict>
         </dict>
         <dict>
