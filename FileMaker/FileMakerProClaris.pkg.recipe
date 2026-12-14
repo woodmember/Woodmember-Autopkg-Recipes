@@ -30,7 +30,7 @@ PRO26MAC is FileMaker Pro 26, the current shipping release; Claris jumped from 2
                 <key>input_plist_path</key>
                 <string>%pathname%/FileMaker Pro.app/Contents/Info.plist</string>
                 <key>plist_version_key</key>
-                <string>BuildVersion</string>
+                <string>CFBundleShortVersionString</string>
             </dict>
         </dict>
         <dict>

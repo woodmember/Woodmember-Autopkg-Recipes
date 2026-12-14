@@ -3,13 +3,15 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest version of Termius for macOS.</string>
+	<string>Downloads the latest version of Termius for macOS. Set DOWNLOAD_ARCH to mac-arm64 for the Apple silicon build; the default, mac, is the Intel (x86_64) build.</string>
 	<key>Identifier</key>
 	<string>com.github.Woodmember-Autopkg-Recipes.download.Termius</string>
 	<key>Input</key>
 	<dict>
 		<key>NAME</key>
 		<string>Termius</string>
+		<key>DOWNLOAD_ARCH</key>
+		<string>mac</string>
 	</dict>
 	<key>MinimumVersion</key>
 	<string>2.3</string>
@@ -21,7 +23,7 @@
 				<key>filename</key>
 				<string>%NAME%.dmg</string>
 				<key>url</key>
-				<string>https://autoupdate.termius.com/mac/Termius.dmg</string>
+				<string>https://autoupdate.termius.com/%DOWNLOAD_ARCH%/Termius.dmg</string>
 				<key>curl_opts</key>
 				<array>
 					<string>--location</string>
