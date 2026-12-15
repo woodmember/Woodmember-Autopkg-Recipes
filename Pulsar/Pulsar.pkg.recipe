@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest version of Pulsar and creates a package.</string>
+	<string>Downloads the latest version of Pulsar and creates a package. pkgbuild_args replaces pkgbuild's default filters so the sealed ppm/.git file stays in the payload; without it the app's code signature breaks and macOS reports Pulsar as damaged.</string>
 	<key>Identifier</key>
 	<string>com.github.Woodmember-Autopkg-Recipes.pkg.Pulsar</string>
 	<key>Input</key>
@@ -12,7 +12,7 @@
 		<string>Pulsar</string>
 	</dict>
 	<key>MinimumVersion</key>
-	<string>2.3</string>
+	<string>3.0</string>
 	<key>ParentRecipe</key>
 	<string>com.github.Woodmember-Autopkg-Recipes.download.Pulsar</string>
 	<key>Process</key>
@@ -22,6 +22,11 @@
 			<dict>
 				<key>app_path</key>
 				<string>%pathname%/Pulsar.app</string>
+				<key>pkgbuild_args</key>
+				<array>
+					<string>--filter</string>
+					<string>\.DS_Store$</string>
+				</array>
 			</dict>
 			<key>Processor</key>
 			<string>AppPkgCreator</string>
