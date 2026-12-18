@@ -3,14 +3,18 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest version of Pulsar and creates a package.
+	<string>Downloads the latest version of Pulsar and creates a payload-free package
+that installs the app from a postinstall script.
 
 Pulsar.app contains Contents/Resources/app/ppm/.git, a small gitlink file that is
 sealed into the app's code signature. pkgbuild silently drops any file named .git
-from the payload, and AutoPkg offers no way to pass pkgbuild a --filter, so a plain
-AppPkgCreator package installs an app with a broken seal that macOS reports as
-damaged. This recipe carries the real .git file in the package Scripts directory
-and a postinstall script puts it back into the installed app.</string>
+from a package payload, and AutoPkg offers no way to pass pkgbuild a --filter.
+Restoring the file in a postinstall is not enough either: the installer has
+Gatekeeper scan the app as soon as the payload lands, before postinstall runs, and
+Gatekeeper keeps that "damaged" verdict and blocks the app at launch.
+
+pkgbuild does not filter the Scripts directory, so the intact app is carried
+there and copied into /Applications with ditto.</string>
 	<key>Identifier</key>
 	<string>com.github.Woodmember-Autopkg-Recipes.pkg.Pulsar</string>
 	<key>Input</key>
@@ -32,10 +36,7 @@ and a postinstall script puts it back into the installed app.</string>
 				<key>pkgroot</key>
 				<string>%RECIPE_CACHE_DIR%/pkgroot</string>
 				<key>pkgdirs</key>
-				<dict>
-					<key>Applications</key>
-					<string>0775</string>
-				</dict>
+				<dict/>
 			</dict>
 		</dict>
 		<dict>
@@ -57,20 +58,7 @@ and a postinstall script puts it back into the installed app.</string>
 				<key>source_path</key>
 				<string>%pathname%/Pulsar.app</string>
 				<key>destination_path</key>
-				<string>%RECIPE_CACHE_DIR%/pkgroot/Applications/Pulsar.app</string>
-				<key>overwrite</key>
-				<true/>
-			</dict>
-		</dict>
-		<dict>
-			<key>Processor</key>
-			<string>Copier</string>
-			<key>Arguments</key>
-			<dict>
-				<key>source_path</key>
-				<string>%pathname%/Pulsar.app/Contents/Resources/app/ppm/.git</string>
-				<key>destination_path</key>
-				<string>%RECIPE_CACHE_DIR%/Scripts/ppm.gitlink</string>
+				<string>%RECIPE_CACHE_DIR%/Scripts/Pulsar.app</string>
 				<key>overwrite</key>
 				<true/>
 			</dict>
@@ -86,15 +74,16 @@ and a postinstall script puts it back into the installed app.</string>
 				<string>%RECIPE_CACHE_DIR%/Scripts/postinstall</string>
 				<key>file_content</key>
 				<string>#!/bin/bash
-# Restores ppm/.git, which pkgbuild strips from the payload but which is
-# sealed into Pulsar's code signature.
+# Installs Pulsar.app from the Scripts directory. The app is not in the payload
+# because pkgbuild strips its sealed ppm/.git file, which breaks the signature.
 
-src="$(/usr/bin/dirname "$0")/ppm.gitlink"
-dest="$3/Applications/Pulsar.app/Contents/Resources/app/ppm/.git"
+src="$(/usr/bin/dirname "$0")/Pulsar.app"
+dest="$3/Applications/Pulsar.app"
 
-/bin/cp "$src" "$dest" || exit 1
-/usr/sbin/chown root:admin "$dest"
-/bin/chmod 644 "$dest"
+/usr/bin/pkill -x Pulsar
+/bin/rm -rf "$dest"
+/usr/bin/ditto "$src" "$dest" || exit 1
+/usr/sbin/chown -R root:admin "$dest"
 
 exit 0</string>
 			</dict>
@@ -121,16 +110,7 @@ exit 0</string>
 					<key>scripts</key>
 					<string>Scripts</string>
 					<key>chown</key>
-					<array>
-						<dict>
-							<key>path</key>
-							<string>Applications</string>
-							<key>user</key>
-							<string>root</string>
-							<key>group</key>
-							<string>admin</string>
-						</dict>
-					</array>
+					<array/>
 				</dict>
 			</dict>
 		</dict>
