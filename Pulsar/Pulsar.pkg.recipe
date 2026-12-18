@@ -3,7 +3,14 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest version of Pulsar and creates a package. pkgbuild_args replaces pkgbuild's default filters so the sealed ppm/.git file stays in the payload; without it the app's code signature breaks and macOS reports Pulsar as damaged.</string>
+	<string>Downloads the latest version of Pulsar and creates a package.
+
+Pulsar.app contains Contents/Resources/app/ppm/.git, a small gitlink file that is
+sealed into the app's code signature. pkgbuild silently drops any file named .git
+from the payload, and AutoPkg offers no way to pass pkgbuild a --filter, so a plain
+AppPkgCreator package installs an app with a broken seal that macOS reports as
+damaged. This recipe carries the real .git file in the package Scripts directory
+and a postinstall script puts it back into the installed app.</string>
 	<key>Identifier</key>
 	<string>com.github.Woodmember-Autopkg-Recipes.pkg.Pulsar</string>
 	<key>Input</key>
@@ -12,24 +19,132 @@
 		<string>Pulsar</string>
 	</dict>
 	<key>MinimumVersion</key>
-	<string>3.0</string>
+	<string>2.3</string>
 	<key>ParentRecipe</key>
 	<string>com.github.Woodmember-Autopkg-Recipes.download.Pulsar</string>
 	<key>Process</key>
 	<array>
 		<dict>
+			<key>Processor</key>
+			<string>PkgRootCreator</string>
 			<key>Arguments</key>
 			<dict>
-				<key>app_path</key>
+				<key>pkgroot</key>
+				<string>%RECIPE_CACHE_DIR%/pkgroot</string>
+				<key>pkgdirs</key>
+				<dict>
+					<key>Applications</key>
+					<string>0775</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>PkgRootCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>pkgroot</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts</string>
+				<key>pkgdirs</key>
+				<dict/>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>Copier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>source_path</key>
 				<string>%pathname%/Pulsar.app</string>
-				<key>pkgbuild_args</key>
+				<key>destination_path</key>
+				<string>%RECIPE_CACHE_DIR%/pkgroot/Applications/Pulsar.app</string>
+				<key>overwrite</key>
+				<true/>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>Copier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>source_path</key>
+				<string>%pathname%/Pulsar.app/Contents/Resources/app/ppm/.git</string>
+				<key>destination_path</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts/ppm.gitlink</string>
+				<key>overwrite</key>
+				<true/>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>FileCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>file_mode</key>
+				<string>0755</string>
+				<key>file_path</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts/postinstall</string>
+				<key>file_content</key>
+				<string>#!/bin/bash
+# Restores ppm/.git, which pkgbuild strips from the payload but which is
+# sealed into Pulsar's code signature.
+
+src="$(/usr/bin/dirname "$0")/ppm.gitlink"
+dest="$3/Applications/Pulsar.app/Contents/Resources/app/ppm/.git"
+
+/bin/cp "$src" "$dest" || exit 1
+/usr/sbin/chown root:admin "$dest"
+/bin/chmod 644 "$dest"
+
+exit 0</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>PkgCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>pkg_request</key>
+				<dict>
+					<key>pkgname</key>
+					<string>%NAME%-%version%</string>
+					<key>pkgdir</key>
+					<string>%RECIPE_CACHE_DIR%</string>
+					<key>pkgroot</key>
+					<string>%RECIPE_CACHE_DIR%/pkgroot</string>
+					<key>id</key>
+					<string>dev.pulsar-edit.pulsar</string>
+					<key>version</key>
+					<string>%version%</string>
+					<key>pkgtype</key>
+					<string>flat</string>
+					<key>scripts</key>
+					<string>Scripts</string>
+					<key>chown</key>
+					<array>
+						<dict>
+							<key>path</key>
+							<string>Applications</string>
+							<key>user</key>
+							<string>root</string>
+							<key>group</key>
+							<string>admin</string>
+						</dict>
+					</array>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>PathDeleter</string>
+			<key>Arguments</key>
+			<dict>
+				<key>path_list</key>
 				<array>
-					<string>--filter</string>
-					<string>\.DS_Store$</string>
+					<string>%RECIPE_CACHE_DIR%/pkgroot</string>
+					<string>%RECIPE_CACHE_DIR%/Scripts</string>
 				</array>
 			</dict>
-			<key>Processor</key>
-			<string>AppPkgCreator</string>
 		</dict>
 	</array>
 </dict>
